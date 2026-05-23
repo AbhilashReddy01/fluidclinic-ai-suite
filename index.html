@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="FluidClinic AI Suite - Next-Generation Hybrid Token Queue Management and Multi-lingual WhatsApp AI Assistant for Private Clinics in Hyderabad.">
+  <title>FluidClinic AI Suite - Clinic Management Systems</title>
+  <link rel="stylesheet" href="app.css">
+</head>
+<body>
+
+  <!-- Floating Toast Notifications System -->
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+  <!-- Header -->
+  <header class="app-header">
+    <div class="brand-wrapper">
+      <div class="brand-logo" aria-hidden="true">FC</div>
+      <div>
+        <h1 class="brand-title">FluidClinic AI Suite</h1>
+        <span class="brand-location">Hyderabad Clinic Hub</span>
+      </div>
+    </div>
+
+    <!-- Global Live Active Token Banner -->
+    <div class="live-token-banner" id="global-live-token-container">
+      <span class="live-token-label">Live Active Token</span>
+      <div class="live-token-number" id="global-live-token">0</div>
+    </div>
+    
+    <!-- Portal Security Role Selector -->
+    <div class="role-badge-wrapper" id="portal-role-container">
+      <span class="role-badge" id="portal-role-badge">Desk: Receptionist Only</span>
+      <button class="role-unlock-btn" id="btn-portal-lock" onclick="handleRoleToggle()">Unlock Portal 🔓</button>
+    </div>
+    
+    <!-- Top-Level Dashboard Navigation -->
+    <nav class="nav-tabs" aria-label="Main Navigation">
+      <button id="tab-receptionist" class="tab-btn active" onclick="switchTab('receptionist')">
+        <span>Desk A: Receptionist</span>
+      </button>
+      <button id="tab-doctor" class="tab-btn" onclick="switchTab('doctor')">
+        <span>Desk B: Doctor Portal</span>
+      </button>
+      <button id="tab-whatsapp" class="tab-btn" onclick="switchTab('whatsapp')">
+        <span>Desk C: WhatsApp AI Sandbox</span>
+      </button>
+      <button id="tab-config" class="tab-btn" onclick="switchTab('config')">
+        <span>Settings & Cron</span>
+      </button>
+    </nav>
+  </header>
+
+  <!-- Main Workspace -->
+  <main class="app-container">
+
+    <!-- DASHBOARD A: RECEPTIONIST DESK -->
+    <section id="panel-receptionist" class="tab-panel active" aria-labelledby="tab-receptionist">
+      <div class="dashboard-grid">
+        
+        <!-- Quick Walk-In Registration Panel -->
+        <div class="col-4 glass-card">
+          <h2 class="card-title">
+            <span>Walk-In Registration</span>
+            <span class="badge badge-walkin">Receptionist Desk</span>
+          </h2>
+          <form id="receptionist-form" onsubmit="handleReceptionistSubmit(event)">
+            
+            <div class="form-group">
+              <label for="rc-phone" class="form-label">Patient Phone Number</label>
+              <div class="input-glow-wrapper">
+                <input type="tel" id="rc-phone" class="form-input" placeholder="e.g. 9848022338" required pattern="[0-9]{10}">
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="rc-name" class="form-label">Patient Full Name</label>
+              <div class="input-glow-wrapper">
+                <input type="text" id="rc-name" class="form-input" placeholder="e.g. Srikanth Rao" required>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Visit Category</label>
+              <div class="options-grid">
+                <div id="option-fresh" class="custom-option selected" onclick="selectVisitCategory('Fresh Paid Consultation')">
+                  <input type="radio" name="rc-visit-type" value="Fresh Paid Consultation" checked>
+                  Fresh Paid Consult
+                </div>
+                <div id="option-review" class="custom-option" onclick="selectVisitCategory('Review')">
+                  <input type="radio" name="rc-visit-type" value="Review">
+                  Follow-up Review
+                </div>
+              </div>
+            </div>
+
+            <button type="submit" id="btn-add-queue" class="btn-primary">
+              ADD TO LIVE QUEUE (ODD TOKEN)
+            </button>
+          </form>
+        </div>
+
+        <!-- Merged Live Queue Stream -->
+        <div class="col-8 glass-card">
+          <h2 class="card-title">
+            <span>Live Combined Queue Stream</span>
+            <span class="subtitle-muted" id="receptionist-queue-count">0 Patients Active Today</span>
+          </h2>
+          <div class="table-container">
+            <table class="custom-table" id="receptionist-queue-table">
+              <thead>
+                <tr>
+                  <th>Token #</th>
+                  <th>Patient Name</th>
+                  <th>Phone</th>
+                  <th>Source</th>
+                  <th>Visit Type</th>
+                  <th>Time Registered</th>
+                  <th>Status Tracker</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody id="receptionist-queue-body">
+                <!-- Injected via database.js & app.js -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- DASHBOARD B: DOCTOR PORTAL -->
+    <section id="panel-doctor" class="tab-panel" aria-labelledby="tab-doctor">
+      
+      <!-- Top Visual Counters -->
+      <div class="metrics-container">
+        
+        <div class="metric-box">
+          <div class="metric-header">
+            <span>Total Inbound Patients</span>
+            <span class="metric-icon">👥</span>
+          </div>
+          <div class="metric-value" id="metric-inbound">0</div>
+        </div>
+
+        <div class="metric-box">
+          <div class="metric-header">
+            <span>Fresh Paid Consultations</span>
+            <span class="metric-icon">💰</span>
+          </div>
+          <div class="metric-value" id="metric-paid">0</div>
+        </div>
+
+        <div class="metric-box">
+          <div class="metric-header">
+            <span>Active Free Reviews</span>
+            <span class="metric-icon">🎁</span>
+          </div>
+          <div class="metric-value" id="metric-free">0</div>
+        </div>
+
+        <div class="metric-box">
+          <div class="metric-header">
+            <span>Expired-to-Paid Conversions</span>
+            <span class="metric-icon">⚡</span>
+          </div>
+          <div class="metric-value" id="metric-conversions">0</div>
+        </div>
+
+      </div>
+
+      <!-- Live Workspace columns -->
+      <div class="glass-card">
+        <h2 class="card-title">
+          <span>Active Patient Workspace Feed</span>
+          <span class="subtitle-muted">Sorted chronologically for systematic consultations</span>
+        </h2>
+        <div class="doctor-workspace">
+          
+          <!-- Waiting Column -->
+          <div class="workspace-column">
+            <div class="column-header">
+              <span>Waiting Room</span>
+              <span class="badge badge-walkin" id="count-waiting">0</span>
+            </div>
+            <div id="col-waiting-list" style="flex: 1; overflow-y: auto;">
+              <!-- Cards here -->
+            </div>
+          </div>
+
+          <!-- In-Consultation Column -->
+          <div class="workspace-column" style="border-color: rgba(0, 150, 255, 0.25);">
+            <div class="column-header">
+              <span style="color: var(--status-consulting)">In-Consultation</span>
+              <span class="badge badge-online" id="count-consultation">0</span>
+            </div>
+            <div id="col-consultation-list" style="flex: 1; overflow-y: auto;">
+              <!-- Cards here -->
+            </div>
+          </div>
+
+          <!-- Completed Column -->
+          <div class="workspace-column">
+            <div class="column-header">
+              <span>Completed Visits</span>
+              <span class="badge badge-completed" id="count-completed">0</span>
+            </div>
+            <div id="col-completed-list" style="flex: 1; overflow-y: auto;">
+              <!-- Cards here -->
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- DASHBOARD C: WHATSAPP AI CHAT SANDBOX -->
+    <section id="panel-whatsapp" class="tab-panel" aria-labelledby="tab-whatsapp">
+      <div class="dashboard-grid">
+        
+        <!-- Context & Profile Selector -->
+        <div class="col-4 glass-card">
+          <h2 class="card-title">WhatsApp Sandbox Settings</h2>
+          
+          <div class="form-group profile-selector-card">
+            <label class="form-label">Select Patient Profile (Simulated Phone)</label>
+            <div class="profile-chips" id="whatsapp-profile-chips">
+              <!-- Dynamically rendered profile selector chips -->
+            </div>
+          </div>
+
+          <div class="glass-card" style="background: rgba(10, 14, 26, 0.4); margin-top: 1rem; border-color: rgba(255, 255, 255, 0.03);">
+            <h3 style="font-size: 0.9rem; margin-bottom: 0.5rem; font-family: var(--font-heading); color: var(--primary);">Interactive Testing Guidelines</h3>
+            <ul style="font-size: 0.8rem; color: var(--text-muted); padding-left: 1.25rem; display: flex; flex-direction: column; gap: 0.5rem;">
+              <li>Chat in <strong>Tanglish</strong> (e.g. <em>"Doctor Prasad unnaara?"</em>, <em>"review eppudu book cheyali?"</em>, <em>"appointment appointment slot kaavali near 5pm"</em>).</li>
+              <li>Test the <strong>10-Day Rule</strong> by using Patient profiles registered at different historical dates (e.g. 5 days ago vs 15 days ago).</li>
+              <li>Trigger the <strong>Fee Dispute Guardrail</strong> by typing argumentative messages like <em>"fee voddhu, standard fee wave cheyyandi"</em> or <em>"no fee review only"</em>.</li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- Mobile Phone Mockup -->
+        <div class="col-8">
+          <div class="whatsapp-mockup">
+            
+            <div class="wa-header">
+              <div class="wa-avatar" id="wa-header-avatar">?</div>
+              <div class="wa-info">
+                <div class="wa-name" id="wa-header-name">Patient Name</div>
+                <div class="wa-status"><span class="wa-status-dot"></span>Online Support AI Agent</div>
+              </div>
+            </div>
+
+            <!-- Scrollable chat thread -->
+            <div class="wa-chat-container" id="wa-chat-thread">
+              <!-- Chat bubbles injected here -->
+            </div>
+
+            <!-- User input controls -->
+            <form class="wa-input-container" onsubmit="handleWhatsAppSend(event)">
+              <input type="text" id="wa-message-input" class="wa-input" placeholder="Type a message in Tanglish..." required>
+              <button type="submit" class="wa-send-btn" aria-label="Send Message">➤</button>
+            </form>
+
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- SETTINGS & CRON CONSOLE -->
+    <section id="panel-config" class="tab-panel" aria-labelledby="tab-config">
+      <div class="config-grid">
+        
+        <!-- Core Clinic Configuration -->
+        <div class="glass-card">
+          <h2 class="card-title">Core Model & Fee Settings</h2>
+          <form id="config-form" onsubmit="handleConfigSubmit(event)">
+            
+            <div class="form-group">
+              <label for="cfg-fee" class="form-label">Standard Consultation Fee (₹)</label>
+              <input type="number" id="cfg-fee" class="form-input" min="0" required>
+            </div>
+
+            <div class="form-group">
+              <label for="cfg-apikey" class="form-label">Google Gemini API Key (Optional)</label>
+              <input type="password" id="cfg-apikey" class="form-input" placeholder="Enter GEMINI_API_KEY (falls back to local NLP engine if blank)">
+            </div>
+
+            <div class="form-group">
+              <label for="cfg-model" class="form-label">Gemini AI Model Select</label>
+              <select id="cfg-model" class="form-input" style="background-color: var(--bg-main); color: var(--text-main);">
+                <option value="gemini-1.5-flash">gemini-1.5-flash (Standard Fast)</option>
+                <option value="gemini-2.0-flash-exp">gemini-2.0-flash-exp (Experimental Next-gen)</option>
+              </select>
+            </div>
+
+            <div class="form-group" style="border-top: 1px solid var(--border-light); padding-top: 1rem; margin-top: 1rem;">
+              <span class="form-label" style="color: var(--primary); font-weight: 700;">Dynamic White-Label Branding Settings</span>
+            </div>
+
+            <div class="form-group">
+              <label for="cfg-clinic-name" class="form-label">Clinic/Hospital Full Name</label>
+              <input type="text" id="cfg-clinic-name" class="form-input" placeholder="e.g. FluidClinic AI Suite" required>
+            </div>
+
+            <div class="options-grid" style="margin-bottom: 1.25rem;">
+              <div class="form-group" style="margin-bottom: 0;">
+                <label for="cfg-clinic-initials" class="form-label">Logo Initials</label>
+                <input type="text" id="cfg-clinic-initials" class="form-input" placeholder="e.g. FC" maxlength="3" required>
+              </div>
+              <div class="form-group" style="margin-bottom: 0;">
+                <label for="cfg-clinic-location" class="form-label">Location/Sub-brand Tag</label>
+                <input type="text" id="cfg-clinic-location" class="form-input" placeholder="e.g. Hyderabad Hub" required>
+              </div>
+            </div>
+
+            <div class="options-grid" style="margin-bottom: 1.25rem;">
+              <div class="form-group" style="margin-bottom: 0;">
+                <label for="cfg-clinic-color" class="form-label">Brand Color Theme</label>
+                <input type="color" id="cfg-clinic-color" class="form-input" style="padding: 0.2rem; height: 38px; cursor: pointer;" required>
+              </div>
+              <div class="form-group" style="margin-bottom: 0;">
+                <label for="cfg-clinic-pin" class="form-label">Clinician Passcode PIN</label>
+                <input type="text" id="cfg-clinic-pin" class="form-input" placeholder="e.g. 1234" maxlength="8" required>
+              </div>
+            </div>
+
+            <button type="submit" class="btn-primary" style="margin-top: 1rem;">SAVE ALL BRAND & FEE SETTINGS</button>
+          </form>
+        </div>
+
+        <!-- Simulated Systems & Cron Center -->
+        <div class="glass-card">
+          <h2 class="card-title">Simulated Systems & Cron Center</h2>
+          <p class="subtitle-muted">Test background scripts and scheduled clinic triggers visually.</p>
+          
+          <div class="cron-list">
+            
+            <div class="cron-item">
+              <div class="cron-details">
+                <span class="cron-name">7-Day Follow-Up Cron Task Trigger</span>
+                <span class="cron-time">Triggers automatically every 7 days (Scheduled Cron Hook)</span>
+              </div>
+              <button onclick="triggerSevenDayCron()" class="btn-cron-run">RUN NOW</button>
+            </div>
+            
+            <div class="glass-card" style="background: rgba(10, 14, 26, 0.02); margin-top: 1rem; border-color: rgba(0,0,0,0.04); padding: 1rem;">
+              <h3 style="font-size: 0.85rem; margin-bottom: 0.4rem; font-family: var(--font-heading); color: var(--primary);">Cron Task Description</h3>
+              <p style="font-size: 0.75rem; color: var(--text-muted); line-height: 1.4;">
+                This cron searches patients who registered for a <strong>Fresh Paid Consultation</strong> exactly 7 days ago and have not booked their follow-up yet. 
+                Running this task automatically triggers a WhatsApp text to eligible patients with an <strong>Interactive Booking Button</strong>, giving them 3 days to secure their free complimentary review before the 10-day limit expires.
+              </p>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- EOD Clinic Closing & Archive Center -->
+        <div class="glass-card" style="margin-top: 1.5rem;">
+          <h2 class="card-title">End-of-Day Clinic Reconciliation</h2>
+          <p class="subtitle-muted">Close the active clinic day, download secure transaction backups, and reset active dashboards.</p>
+          
+          <div class="cron-list">
+            <div class="cron-item" style="border-color: #fca5a5; background: #fff8f8;">
+              <div class="cron-details">
+                <span class="cron-name" style="color: #991b1b;">EOD Close Shift & Reset</span>
+                <span class="cron-time" id="eod-pending-count" style="color: #b91c1c;">0 transactions pending archive</span>
+              </div>
+              <button onclick="triggerEodClose()" class="btn-cron-run" style="border-color: #fca5a5; color: #b91c1c;">CLOSE DAY SHIFT</button>
+            </div>
+            
+            <div class="glass-card" style="background: rgba(10, 14, 26, 0.02); margin-top: 1rem; border-color: rgba(0,0,0,0.04); padding: 1rem;">
+              <h3 style="font-size: 0.85rem; margin-bottom: 0.4rem; font-family: var(--font-heading); color: var(--text-main);">Daily Data Integrity</h3>
+              <p style="font-size: 0.75rem; color: var(--text-muted); line-height: 1.4;">
+                This EOD utility compiles today's transactions, triggers a secure JSON data backup download, and archives active patient queues to historical logs. **Active dashboards will instantly reset to start Token 1 and 2 fresh.**
+              </p>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Sleek Minimalist Luxury PIN Security Modal -->
+  <div id="pin-modal" class="pin-modal-backdrop">
+    <div class="pin-modal-card">
+      <h3 class="pin-modal-title">Enter Clinician Security PIN</h3>
+      <p class="pin-modal-desc">Authorized medical staff only. Enter security PIN to unlock Doctor Workspace and Settings.</p>
+      <form onsubmit="verifyPortalPin(event)">
+        <input type="password" id="portal-pin-input" class="pin-input" placeholder="••••" maxlength="8" required autofocus>
+        <div class="pin-modal-actions">
+          <button type="button" class="pin-btn-cancel" onclick="closePinModal()">Cancel</button>
+          <button type="submit" class="pin-btn-submit">Verify PIN</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Load Database and AI engine, followed by app interface coordinator -->
+  <script src="database.js"></script>
+  <script src="gemini.js"></script>
+  <script src="app.js"></script>
+
+</body>
+</html>
